@@ -106,7 +106,9 @@ Se definen simbólicamente:
 - Ángulos articulares θ1, θ2, θ3  
 - Longitudes de los eslabones  
 - Tiempo  
-aaaaa
+
+``` syms th1(t) th2(t) th3(t)
+syms l1 l2 l3 real ```
 
 Esto permite obtener expresiones generales sin valores numéricos.
 
