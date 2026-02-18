@@ -107,8 +107,8 @@ Se definen simbólicamente:
 - Longitudes de los eslabones  
 - Tiempo  
 
-``` syms th1(t) th2(t) th3(t)
-syms l1 l2 l3 real```
+syms th1(t) th2(t) th3(t)
+syms l1 l2 l3 real
 
 Esto permite obtener expresiones generales sin valores numéricos.
 
