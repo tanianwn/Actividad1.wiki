@@ -135,6 +135,7 @@ La posición final se obtiene de la última matriz homogénea global:
 
 Este vector representa la posición del efector final respecto al marco de referencia inercial.
 
+
 ---
 
 ### 4. Cálculo del Jacobiano diferencial
