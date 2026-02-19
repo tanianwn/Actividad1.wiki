@@ -115,7 +115,50 @@ Esto permite obtener expresiones generales sin valores numéricos.
 
 ---
 
-### 2. Modelado cinemático mediante matrices homogéneas
+### 2. Configuración del tipo de juntas
+
+Se define el tipo de cada articulación del robot:
+
+`RP = [0 0 0];`
+
+- `0` → Rotacional  
+- `1` → Prismática  
+
+Aquí ambas juntas son rotacionales.
+
+---
+
+### 3. Coordenadas generalizadas
+
+Se crean las variables articulares del robot:
+
+`Q= [th1, th2];`
+Esto representa las coordenadas generalizadas del sistema.
+---
+
+### 4. Velocidades generalizadas
+
+Se calculan las velocidades articulares derivando respecto al tiempo:
+
+```
+Qp = diff(Q, t);
+```
+
+Esto permite obtener las velocidades generalizadas del robot.
+
+---
+
+### 5. Grados de libertad
+
+Se determina el número de grados de libertad del robot:
+
+```
+GDL = size(RP, 2);
+```
+
+---
+
+### 6. Modelado cinemático mediante matrices homogéneas
 
 Para cada articulación se construyen:
 
@@ -123,30 +166,56 @@ Para cada articulación se construyen:
 - Matriz de rotación  
 - Matriz homogénea local  
 
+Ejemplo de la junta 1:
+
+```
+P(:,:,1) = [l1*cos(th1); l1*sin(th1); 0];
+
+R(:,:,1) = [cos(th1) -sin(th1)  0;
+            sin(th1)  cos(th1)  0;
+            0         0         1];
+```
+
 Posteriormente se multiplican para obtener la transformación global del robot.
 
 ---
+### 7. Inicialización de matrices homogéneas
 
-### 3. Obtención de la posición del efector final
+Se inicializan:
 
-La posición final se obtiene de la última matriz homogénea global:
+- Transformaciones homogéneas locales y globales  
+- Posiciones y rotaciones respecto al marco inercial  
 
-```PO(:,:,GDL)```
-
-Este vector representa la posición del efector final respecto al marco de referencia inercial.
-
+```matlab
+A(:,:,GDL) = simplify([R(:,:,GDL) P(:,:,GDL); Vector_Zeros 1]);
+T(:,:,GDL) = simplify([R(:,:,GDL) P(:,:,GDL); Vector_Zeros 1]);
+```
 
 ---
 
-### 4. Cálculo del Jacobiano diferencial
+### 8. Transformaciones globales
 
-Se calcula derivando la posición respecto a cada variable articular.
+Se calculan las matrices de transformación homogénea globales y la posición/orientación de cada eslabón:
+
+```
+T(:,:,i)  = T(:,:,i-1) * A(:,:,i);
+PO(:,:,i) = T(1:3,4,i);
+RO(:,:,i) = T(1:3,1:3,i);
+```
+
+---
+### 9. Cálculo del Jacobiano diferencial
+
+Se calcula derivando la posición del efector final respecto a cada variable articular:
+
+```matlab
+Jv11 = functionalDerivative(PO(1,1,GDL), th1);
+Jv12 = functionalDerivative(PO(1,1,GDL), th2);
+```
 
 Esto permite obtener el Jacobiano lineal mediante derivadas parciales.
 
----
-
-### 5. Cálculo del Jacobiano analítico
+### 10. Cálculo del Jacobiano analítico
 
 Se calcula utilizando:
 
@@ -155,17 +224,20 @@ Se calcula utilizando:
 
 Se obtienen:
 
+```
+Jv_a(:,k) = cross(RO(:,3,k-1), PO(:,:,GDL) - PO(:,:,k-1));
+Jw_a(:,k) = RO(:,3,k-1);
+
+V = Jv_a * Qp';
+W = Jw_a * Qp';
+```
+
+Se obtienen:
+
 - Jacobiano lineal  
 - Jacobiano angular  
-
----
-
-### 6. Obtención de velocidades del efector final
-
-Finalmente se multiplican los Jacobianos por el vector de velocidades articulares:
-
 - Velocidad lineal del efector final  
-- Velocidad angular del efector final  
+- Velocidad angular del efector final
 
 ---
 
