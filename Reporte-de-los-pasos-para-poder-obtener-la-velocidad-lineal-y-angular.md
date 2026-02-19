@@ -135,6 +135,7 @@ Se crean las variables articulares del robot:
 ```
 Q= [th1, th2];
 ```
+
 Esto representa las coordenadas generalizadas del sistema.
 ---
 
